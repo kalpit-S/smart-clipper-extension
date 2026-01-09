@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Clipper Settings</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 40px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #888;
+      margin-bottom: 32px;
+    }
+
+    .section {
+      margin-bottom: 32px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #4ade80;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: #666;
+      margin-top: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      border: 1px solid #333;
+      border-radius: 8px;
+      background: #1a1a1a;
+      color: #e0e0e0;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #4ade80;
+    }
+
+    .checkbox-field {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .checkbox-field input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #4ade80;
+    }
+
+    .checkbox-label {
+      flex: 1;
+    }
+
+    .checkbox-label span {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .checkbox-label small {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .save-btn {
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #4ade80;
+      color: #1a1a1a;
+      transition: background 0.2s;
+    }
+
+    .save-btn:hover {
+      background: #22c55e;
+    }
+
+    .save-btn:disabled {
+      background: #333;
+      color: #666;
+      cursor: not-allowed;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 20px;
+      background: #4ade80;
+      color: #1a1a1a;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      background: #ef4444;
+      color: white;
+    }
+
+    .api-key-wrapper {
+      position: relative;
+    }
+
+    .toggle-visibility {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #666;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .toggle-visibility:hover {
+      color: #888;
+    }
+
+    .obsidian-folder-custom {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .obsidian-folder-custom input {
+      flex: 1;
+      width: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Smart Clipper</h1>
+    <p class="subtitle">Configure your clipping preferences</p>
+
+    <div class="section">
+      <div class="section-title">OpenRouter</div>
+
+      <div class="field" id="modelField">
+        <label for="openrouterModel">Model</label>
+        <input type="text" id="openrouterModel" placeholder="google/gemini-3-flash-preview">
+        <p class="field-hint">Example: google/gemini-3-flash-preview</p>
+      </div>
+
+      <div class="field">
+        <label for="apiKey">API Key</label>
+        <div class="api-key-wrapper">
+          <input type="password" id="apiKey" placeholder="Enter your API key">
+          <button type="button" class="toggle-visibility" id="toggleKey">Show</button>
+        </div>
+        <p class="field-hint">Required for Notes mode and metadata extraction</p>
+        <div style="margin-top: 10px; display: flex; gap: 10px; align-items: center;">
+          <button type="button" class="save-btn" id="testKeyBtn" style="padding: 10px 14px; font-size: 13px;">
+            Test OpenRouter Key
+          </button>
+          <span id="testKeyStatus" style="font-size: 12px; color: #666;"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Output</div>
+
+      <div class="field">
+        <label for="outputMethod">Save to</label>
+        <select id="outputMethod">
+          <option value="download">Downloads folder</option>
+          <option value="obsidian">Obsidian vault (via URI)</option>
+        </select>
+      </div>
+
+      <div class="field" id="downloadFields">
+        <label for="outputFolder">Output Folder</label>
+        <input type="text" id="outputFolder" placeholder="clips">
+        <p class="field-hint">Subfolder in Downloads. Tip: symlink to your Obsidian vault</p>
+      </div>
+
+      <div class="field" id="obsidianFields" style="display: none;">
+        <label for="obsidianVault">Vault Name</label>
+        <input type="text" id="obsidianVault" placeholder="My Vault">
+        <p class="field-hint">Exact name of your Obsidian vault</p>
+      </div>
+
+      <div class="field" id="obsidianFolderField" style="display: none;">
+        <label for="obsidianFolderSelect">Folder</label>
+        <select id="obsidianFolderSelect"></select>
+        <div class="obsidian-folder-custom" id="obsidianFolderCustom" style="display: none; margin-top: 8px;">
+          <input type="text" id="obsidianFolder" placeholder="clips">
+          <button type="button" class="save-btn" id="addFolderPreset" style="padding: 10px 14px; font-size: 13px;">
+            Add to menu
+          </button>
+        </div>
+        <p class="field-hint">Folder path inside the vault. Use Custom to add a new option.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Features</div>
+
+      <div class="field checkbox-field">
+        <input type="checkbox" id="extractMetadata" checked>
+        <div class="checkbox-label">
+          <span>Extract metadata with AI</span>
+          <small>Use LLM to extract title, author, date, description, and tags</small>
+        </div>
+      </div>
+
+      <div class="field checkbox-field">
+        <input type="checkbox" id="showOverlay" checked>
+        <div class="checkbox-label">
+          <span>Show in-page confirmation overlay</span>
+          <small>Full: saved confirmation. Notes: draft editor that auto-saves unless you interact.</small>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="overlaySeconds">Overlay Duration (seconds)</label>
+        <input type="text" id="overlaySeconds" placeholder="15">
+        <p class="field-hint">Set to 0 to disable auto-dismiss.</p>
+      </div>
+
+      <div class="field">
+        <label>Keyboard Shortcuts</label>
+        <button type="button" class="save-btn" id="shortcutsBtn" style="padding: 10px 14px; font-size: 13px;">
+          Open chrome://extensions/shortcuts
+        </button>
+        <p class="field-hint">Configure the global shortcut (Alt+Shift+C).</p>
+      </div>
+    </div>
+
+    <button id="saveBtn" class="save-btn">Save Settings</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>

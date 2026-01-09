@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "Smart Clipper",
+  "version": "0.2",
+  "description": "AI-powered web clipper for Obsidian",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage", "downloads", "activeTab", "contextMenus"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": [
+        "Readability.js",
+        "content/registry.js",
+        "content/handlers/twitter.js",
+        "content/handlers/youtube.js",
+        "content/handlers/reddit.js",
+        "content/handlers/chatgpt.js",
+        "content/handlers/claude.js",
+        "content/handlers/gemini.js",
+        "content/handlers/hackernews.js",
+        "content/handlers/substack.js",
+        "content/handlers/default.js",
+        "content/core.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Smart Clipper"
+  },
+  "options_page": "options.html",
+  "commands": {
+    "clip-notes": {
+      "suggested_key": {
+        "default": "Alt+Shift+C",
+        "mac": "Alt+Shift+C"
+      },
+      "description": "Clip page to notes"
+    },
+    "clip-full": {
+      "description": "Clip full page (no shortcut by default)"
+    }
+  }
+}
